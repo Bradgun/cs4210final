@@ -4,6 +4,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 from sklearn.naive_bayes import MultinomialNB
+import joblib
 
 
 
@@ -27,6 +28,17 @@ print(df.isnull().sum())
 df = df.drop(columns=["Unnamed: 0"])
 df = df.dropna(subset=["Email Text"])
 
+print("\nDuplicate emails:", df.duplicated(subset=["Email Text"]).sum())
+
+#Check for conflicting labels (emails with both "safe" and "phishing")
+conflicting = df.groupby("Email Text")["Email Type"].nunique()
+print("Emails with conflicting labels:", (conflicting > 1).sum())
+conflicting_emails = conflicting[conflicting > 1].index
+df = df[~df["Email Text"].isin(conflicting_emails)]
+df = df.drop_duplicates(subset=["Email Text"])
+print ("Dataset after removing duplicates and conflicting labels:", df.shape)
+
+
 # Check the dataset
 print("\nCleaned dataset shape:", df.shape)
 print("Remaining missing values:")
@@ -40,7 +52,6 @@ y = df["Email Type"]
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
-
 print("\nTraining emails:", len(X_train))
 print("Testing emails:", len(X_test))
 
@@ -53,11 +64,9 @@ X_test_tfidf = vectorizer.transform(X_test)
 print("\nTraining TF-IDF shape:", X_train_tfidf.shape)
 print("Testing TF-IDF shape:", X_test_tfidf.shape)
 
-
 # Train Logistic Regression model
 lr_model = LogisticRegression(max_iter=1000, solver="liblinear")
 lr_model.fit(X_train_tfidf, y_train)
-
 lr_predictions = lr_model.predict(X_test_tfidf)
 
 print("\nLogistic Regression predictions:")
@@ -97,3 +106,8 @@ elif nb_accuracy > accuracy:
     print("Naive Bayes performed better.")
 else:
     print("Both models had the same accuracy.")
+
+joblib.dump(lr_model, "email_model.pkl")
+joblib.dump(vectorizer, "vectorizer.pkl")
+
+print("\nModel and vectorizer saved.")
