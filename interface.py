@@ -7,10 +7,9 @@ vectorizer = joblib.load("vectorizer.pkl")
 
 st.title("Phishing Detector")
 
-st.write("Enter an email for analysis, and the model will determine if it's safe or a phishing attempt. Please note that this is only a prediction model and it could make mistakes. Be weary of emails that ask for personal information, even if the model predicts it as safe.")
+st.write("Enter an email for analysis, and the model will predict if it's safe or a phishing attempt. Please note that this is only a prediction model and it could make mistakes. Be wary of emails that ask for personal information, even if the model predicts it as safe.")
 
 email_text = st.text_area("Email Text", height=200)
-
 
 if st.button("Check Email"):
     if email_text.strip():

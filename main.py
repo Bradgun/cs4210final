@@ -6,9 +6,6 @@ from sklearn.metrics import accuracy_score, classification_report
 from sklearn.naive_bayes import MultinomialNB
 import joblib
 
-
-
-
 # Load dataset
 df = pd.read_csv("Phishing_Email.csv")
 
@@ -37,7 +34,6 @@ conflicting_emails = conflicting[conflicting > 1].index
 df = df[~df["Email Text"].isin(conflicting_emails)]
 df = df.drop_duplicates(subset=["Email Text"])
 print ("Dataset after removing duplicates and conflicting labels:", df.shape)
-
 
 # Check the dataset
 print("\nCleaned dataset shape:", df.shape)
